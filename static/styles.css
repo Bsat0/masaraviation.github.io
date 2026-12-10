@@ -1,6 +1,9 @@
 /* MASAR website — one small design system.
    Type: 7 sizes, 3 weights (400 / 600 / 700), 2 families (Inter + IBM Plex Sans Arabic).
    Color: 11 tokens + 3 transparencies. Every rule below uses these tokens only. */
+/* Anything marked hidden stays hidden, even if a component sets its own display. */
+[hidden] { display: none !important; }
+
 :root {
   /* Color */
   --pink: #ff285d;         /* brand accent: rules, numbers, large display words, map routes */
@@ -92,6 +95,8 @@ html[dir='rtl'] .btn:hover img { transform: scaleX(-1) translateX(4px); }
 .site-header.scrolled .wrap { min-height: 66px; }
 .logo { flex: none; display: block; }
 .logo img { width: 150px; height: auto; transition: width .3s var(--ease); }
+/* Logo: no drag-to-desktop, no "Save image" on long-press (iPhone) or text selection. A deterrent only: screenshots still work. */
+.logo img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .site-header.scrolled .logo img { width: 128px; }
 .nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); margin-inline: auto; }
 .nav a { position: relative; color: var(--grey); font-weight: 600; font-size: var(--fs-small); text-decoration: none; padding: 24px 0; white-space: nowrap; transition: color .2s; }

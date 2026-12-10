@@ -1,3 +1,4 @@
-# PREVIEW — replace at launch
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://www.masaraviation.com/sitemap.xml

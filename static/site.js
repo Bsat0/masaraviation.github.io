@@ -2,6 +2,17 @@
    Nothing here sends data anywhere. Email actions open the visitor's own mail app. */
 (function () {
   'use strict';
+  /* Clickjacking guard: the site is never meant to sit inside another site's frame.
+     If it does, hide it and try to open it as the whole page instead. */
+  if (window.top !== window.self) {
+    document.documentElement.style.display = 'none';
+    try { window.top.location = window.self.location.href; } catch (e) { /* blocked by the framing page */ }
+    return;
+  }
+  /* Logo: no right-click "Save image" menu and no dragging. A deterrent only. */
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.logo')) e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.logo')) e.preventDefault(); });
+
   var M = window.MASAR || {};
   var T = M.js || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -222,7 +233,7 @@
       if (step < 2) { show(step + 1); steps[step].querySelector('input:checked, input').focus(); }
       else render();
     });
-    backBtn.addEventListener('click', function () { show(step - 1); steps[step].querySelector('input:checked, input').focus(); });
+    backBtn.addEventListener('click', function () { if (step === 0) return; show(step - 1); steps[step].querySelector('input:checked, input').focus(); });
     planner.addEventListener('change', function () { perr.textContent = ''; });
     show(0);
   }
@@ -241,10 +252,15 @@
     var last = null;
     var FIELDS = ['months', 'tuition', 'rent', 'living', 'extras', 'contingency', 'deposit'];
 
+    // Accepts 1200.50, 1200,50 (decimal comma), 1,200 / 1.200 / 1 200 (thousands), 1.200,50 and Arabic/Persian digits.
     function normalise(s) {
-      return s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      s = s.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
         .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
-        .replace(/٫/g, '.').replace(/[,٬\s]/g, '');
+        .replace(/٫/g, '.').replace(/٬/g, ',').replace(/\s/g, '');
+      if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return s.replace(/\./g, '').replace(',', '.'); // 1.200,50
+      if (/^-?\d+,\d{1,2}$/.test(s)) return s.replace(',', '.');                                   // 1200,50
+      if (/^-?\d{1,3}(\.\d{3}){2,}$/.test(s)) return s.replace(/\./g, '');                         // 1.200.000
+      return s.replace(/,/g, '');                                                                  // 1,200 / 60,000.50
     }
     function read(id) {
       var el = document.getElementById(id);
