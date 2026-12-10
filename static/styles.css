@@ -93,10 +93,12 @@ html[dir='rtl'] .btn:hover img { transform: scaleX(-1) translateX(4px); }
 .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 8px 24px -18px rgba(36, 40, 51, .5); }
 .site-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 80px; transition: min-height .3s var(--ease); }
 .site-header.scrolled .wrap { min-height: 66px; }
-.logo { flex: none; display: block; }
+.logo { flex: none; display: block; position: relative; -webkit-touch-callout: none; }
 .logo img { width: 150px; height: auto; transition: width .3s var(--ease); }
 /* Logo: no drag-to-desktop, no "Save image" on long-press (iPhone) or text selection. A deterrent only: screenshots still work. */
 .logo img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* An invisible layer over the logo: right-click or long-press lands on it, not on the image, so there is no "Save image". */
+.logo::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .site-header.scrolled .logo img { width: 128px; }
 .nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); margin-inline: auto; }
 .nav a { position: relative; color: var(--grey); font-weight: 600; font-size: var(--fs-small); text-decoration: none; padding: 24px 0; white-space: nowrap; transition: color .2s; }
