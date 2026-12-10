@@ -119,6 +119,27 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   /* ---------- Student / business email drafts ---------- */
+  /* Contact page: choice cards; only the chosen section opens. Without JavaScript all stay visible. */
+  var openers = $$('[data-opens]');
+  if (openers.length) {
+    var panelOf = function (a) { return document.getElementById(a.getAttribute('data-opens')); };
+    var choose = function (a, moveFocus) {
+      openers.forEach(function (o) { var on = o === a; panelOf(o).classList.toggle('open', on); o.setAttribute('aria-expanded', String(on)); });
+      if (moveFocus) {
+        var p = panelOf(a);
+        p.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        var h = $('h2', p); if (h) h.focus({ preventScroll: true });
+      }
+    };
+    openers.forEach(function (a) {
+      a.setAttribute('aria-controls', a.getAttribute('data-opens'));
+      a.setAttribute('aria-expanded', 'false');
+      a.addEventListener('click', function (e) { e.preventDefault(); choose(a, true); history.replaceState(null, '', '#' + a.getAttribute('data-opens')); });
+    });
+    var fromLink = openers.filter(function (a) { return '#' + a.getAttribute('data-opens') === location.hash; })[0];
+    if (fromLink) choose(fromLink, true);
+  }
+
   $$('.draft-form').forEach(function (form) {
     var kind = form.getAttribute('data-kind');
     var status = $('.status', form);
@@ -153,18 +174,7 @@
     $$('input, textarea, select', form).forEach(function (el) { el.addEventListener('input', function () { if (el.getAttribute('aria-invalid')) setErr(el, ''); }); });
   });
 
-  /* ---------- Booking demonstration (no live scheduler yet) ---------- */
-  var booking = $('.booking-demo');
-  if (booking) {
-    booking.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var picked = $('input[name="callLang"]:checked', booking);
-      var status = $('.status', booking);
-      if (!picked) { status.style.color = '#b3123e'; status.textContent = T.choose; return; }
-      status.style.color = '';
-      status.textContent = T.bookingDemo;
-    });
-  }
+
 
   /* ---------- Journey planner ---------- */
   var planner = $('.planner');
@@ -212,9 +222,10 @@
         '<hr style="border:0;border-top:1px solid var(--line);margin:28px 0">' +
         '<div class="field"><label for="plan-summary">' + P.summaryH + '<span class="hint">' + P.summaryHint + '</span></label>' +
         '<textarea id="plan-summary">' + esc(summary) + '</textarea></div>' +
-        '<div class="tool-actions"><button class="btn btn-pink" type="button" data-mail>' + P.emailBtn + '</button>' +
+        '<div class="tool-actions"><a class="btn btn-pink" href="' + base + 'consultation/">' + P.discussBtn + '</a>' +
+        '<button class="btn btn-line" type="button" data-mail>' + P.emailBtn + '</button>' +
         '<button class="btn btn-line" type="button" data-copy>' + P.copy + '</button>' +
-        '<a class="btn btn-ink" href="' + base + 'consultation/">' + P.discussBtn + '</a></div>' +
+        '</div>' +
         '<p class="status" role="status" aria-live="polite"></p>';
       planner.hidden = true;
       result.hidden = false;

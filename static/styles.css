@@ -8,7 +8,9 @@
   /* Color */
   --pink: #ff285d;         /* brand accent: rules, numbers, large display words, map routes */
   --pink-strong: #e0144e;  /* buttons, links, small pink text (passes WCAG AA on white) */
+  --pink-deep: #a80e3a;    /* pink button on hover: stays pink, so it never blends into a dark section */
   --ink: #242833;          /* headings, body text, dark sections */
+  --ink-soft: #454b5a;     /* dark button on hover: stays dark, so it never blends into a pink section */
   --grey: #5d6470;         /* secondary text (6:1 on white) */
   --on-dark: #aeb4bf;      /* secondary text on ink */
   --line: #dcdfe4;         /* borders and dividers */
@@ -76,9 +78,9 @@ html[dir='rtl'] .btn img { transform: scaleX(-1); }
 html[dir='rtl'] .btn:hover img { transform: scaleX(-1) translateX(4px); }
 .btn:active { transform: translateY(1px); }
 .btn-ink { background: var(--ink); color: var(--white); }
-.btn-ink:hover { background: var(--pink-strong); }
+.btn-ink:hover { background: var(--ink-soft); box-shadow: 0 10px 24px -12px rgba(36, 40, 51, .6); }
 .btn-pink { background: var(--pink-strong); color: var(--white); }
-.btn-pink:hover { background: var(--ink); box-shadow: 0 10px 24px -12px rgba(36, 40, 51, .6); }
+.btn-pink:hover { background: var(--pink-deep); box-shadow: 0 10px 24px -12px rgba(36, 40, 51, .6); }
 .btn-outline { border-color: var(--field); color: var(--white); background: transparent; }
 .btn-outline:hover { border-color: var(--white); background: var(--glass); }
 .btn-line { border-color: var(--line); color: var(--ink); background: var(--white); }
@@ -98,6 +100,8 @@ html[dir='rtl'] .btn:hover img { transform: scaleX(-1) translateX(4px); }
 /* Logo: no drag-to-desktop, no "Save image" on long-press (iPhone) or text selection. A deterrent only: screenshots still work. */
 .logo img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* An invisible layer over the logo: right-click or long-press lands on it, not on the image, so there is no "Save image". */
+.booking-frame { display: block; width: 100%; height: 700px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--white); margin: 16px 0; }
+@media (max-width: 560px) { .booking-frame { height: 1000px; } }
 .logo::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .site-header.scrolled .logo img { width: 128px; }
 .nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); margin-inline: auto; }
@@ -174,7 +178,7 @@ html[dir='rtl'] .scroll-cue { transform: translateX(50%); }
 /* ---------- Questions strip ---------- */
 .questions { border-bottom: 1px solid var(--line); }
 .questions .wrap { display: grid; grid-template-columns: auto repeat(3, 1fr); align-items: stretch; }
-.questions .q-label { font-weight: 700; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .12em; color: var(--grey); padding-block: 26px; padding-inline-end: 32px; display: flex; align-items: center; }
+.questions .q-label { font-weight: 700; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .12em; color: var(--grey); margin: 0; padding-block: 26px; padding-inline-end: 32px; display: flex; align-items: center; }
 html[lang='ar'] .questions .q-label { letter-spacing: 0; }
 .questions a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 24px; border-inline-start: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: var(--fs-body); text-decoration: none; transition: background-color .25s, color .25s; }
 .questions a span { color: var(--pink); transition: transform .3s var(--ease); }
@@ -420,8 +424,13 @@ legend { font-weight: 600; font-size: var(--fs-h3); margin-bottom: 14px; padding
 .choice-card h2 { font-size: var(--fs-h2); letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 10px; }
 .choice-card p { margin: 0; color: var(--grey); }
 .choice-card.primary p { color: var(--on-dark); }
+/* With JavaScript on, a contact form stays closed until its choice card is picked. */
+.js .contact-panel:not(.open) { display: none; }
+.choice-card[aria-expanded='true'] { border-color: var(--pink-strong); box-shadow: 0 0 0 2px var(--pink-strong); }
 .choice-card:hover { border-color: var(--pink-strong); transform: translateY(-5px); box-shadow: 0 22px 44px -28px rgba(36, 40, 51, .55); }
-@media (max-width: 760px) { .choice-cards { grid-template-columns: 1fr; } }
+.choice-cards.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1000px) { .choice-cards.three { grid-template-columns: 1fr 1fr; } .choice-cards.three > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .choice-cards, .choice-cards.three { grid-template-columns: 1fr; } }
 .email-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 18px 20px; background: var(--paper); border-radius: var(--radius-sm); margin: 18px 0; }
 .email-box a:not(.btn) { font-weight: 700; }
 
